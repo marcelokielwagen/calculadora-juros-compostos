@@ -53,6 +53,13 @@ button,input{font:inherit}
 .num input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--azul);font-size:24px;font-weight:700;padding:10px 6px;outline:0}
 .passo{width:54px;border:2px solid var(--verde);background:var(--cartao);color:var(--verde-txt);border-radius:10px;font-size:28px;font-weight:700;cursor:pointer;line-height:1}
 .passo:active{background:var(--verde-cl)}
+/* Sensação ao toque: reage assim que o dedo encosta */
+button{touch-action:manipulation}
+.passo,.opcoes button,.acoes button,.tema button{transition:transform .12s ease-out,background-color .2s,color .2s,border-color .2s}
+.passo:active,.acoes button:active{transform:scale(.96)}
+.abas button{transition:background-color .2s,color .2s}
+.abas button:active{background:var(--verde-cl)}
+@media (prefers-reduced-motion:reduce){.passo:active,.opcoes button:active,.acoes button:active{transform:none!important}}
 
 /* Botões de escolha */
 .opcoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
