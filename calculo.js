@@ -53,22 +53,26 @@ function simular(p) {
     taxas += fee; tEntrada += fee;
   }
   var prevBal = 0;
+  var ultJ = 0;   // último dia em que os juros foram somados ao saldo
+  // juros já "correndo" desde a última soma (ainda não creditados): deixa os meses uniformes
+  function pendente(d) { return bal * f * Math.min(1, (d - ultJ) / Lc); }
   function linha(d) {
+    var pj = pendente(d), jv = juros + pj, bv = bal + pj;
     rows.push({
       per: idx++, dia: d,
       base: prevBal + (inv - prev.inv),   // saldo do período anterior + aportes do período
-      aporte: inv - prev.inv, juros: juros - prev.juros, taxas: taxas - prev.taxas,
-      inv: inv, jurosAc: juros, bal: bal
+      aporte: inv - prev.inv, juros: jv - prev.juros, taxas: taxas - prev.taxas,
+      inv: inv, jurosAc: jv, bal: bv
     });
-    prev = { inv: inv, juros: juros, taxas: taxas };
-    prevBal = bal;
+    prev = { inv: inv, juros: jv, taxas: taxas };
+    prevBal = bv;
   }
 
   for (var d = 0; d <= N; d++) {
     if (d === 0) {
       depositar(p.capital, 0);
     } else {
-      if (evJuros[d]) { var g = bal * f; bal += g; juros += g; }
+      if (evJuros[d]) { var g = bal * f; bal += g; juros += g; ultJ = d; }
       if (evMes[d]) {
         var adm = bal * (p.admin / 100) / 12;
         var fx = Math.min(bal - adm, p.fixaMes);
@@ -79,6 +83,7 @@ function simular(p) {
     if (evAporte && evAporte[d]) {
       depositar(p.aporte * Math.pow(1 + p.reajuste / 100, Math.floor(d / 365)), p.fixaAporte);
     }
+    if (d === N && d > ultJ) { var gp = pendente(d); bal += gp; juros += gp; ultJ = d; }  // fecha o que estava correndo
     if (metaDia === null && p.meta > 0 && bal >= p.meta) metaDia = d;
     if (d === 0 || evTabela[d]) linha(d);
   }
